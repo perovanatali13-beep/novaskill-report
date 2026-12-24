@@ -2,7 +2,9 @@
 
 Интерактивный отчёт-лендинг: поток заявок, скорость ответа, воронка, расчёт штата и план перехода. Данные условные, собраны для тестового задания.
 
-Сайт: https://novaskill-report-d5k.pages.dev/
+Сайт: https://perovanatali13-beep.github.io/novaskill-report/
+
+Копия на Cloudflare Pages: https://novaskill-report-d5k.pages.dev/
 
 ## Параметры адреса
 
@@ -20,5 +22,6 @@
 Сборка не нужна, сайт лежит в `public/`.
 
 ```
-npx wrangler pages deploy
+git subtree push --prefix public origin gh-pages   # GitHub Pages
+npx wrangler pages deploy                          # Cloudflare Pages
 ```
