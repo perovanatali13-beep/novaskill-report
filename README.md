@@ -14,6 +14,7 @@
 | `funnel` | `warm`, `hot` | `hot` |
 | `managers` | от 3 до 28 | `7` |
 | `load` | `day`, `launch`, `peak` | `day` |
+| `theme` | `dark`, `light` | `dark` |
 
 Пример: `/?month=jul&funnel=warm&managers=9&load=peak#team`
 
