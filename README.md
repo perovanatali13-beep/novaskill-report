@@ -4,7 +4,7 @@
 
 Сайт: https://perovanatali13-beep.github.io/novaskill-report/
 
-Копия на Cloudflare Pages: https://novaskill-report-d5k.pages.dev/
+Копия на Cloudflare: https://novaskill-report.calorie-counter-ai.workers.dev/
 
 ## Параметры адреса
 
@@ -23,5 +23,5 @@
 
 ```
 git subtree push --prefix public origin gh-pages   # GitHub Pages
-npx wrangler pages deploy                          # Cloudflare Pages
+npx wrangler deploy -c wrangler.worker.toml          # Cloudflare
 ```
