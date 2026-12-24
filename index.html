@@ -21,18 +21,34 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>
+/* theme before first paint: ?theme= wins, then the saved choice, then dark */
+{
+  let t = new URLSearchParams(location.search).get('theme');
+  if (t !== 'light' && t !== 'dark') try { t = localStorage.getItem('theme'); } catch {}
+  document.documentElement.dataset.theme = t === 'light' ? 'light' : 'dark';
+}
+</script>
 <style>
 :root{color-scheme:dark;
   --bg:#070c10;--p1:#0c1419;--p2:#111c23;--line:#1c2a33;--line2:#263a45;
-  --ink:#eaf2f1;--mute:#8a9ba3;--dim:#5d6e76;
+  --ink:#eaf2f1;--mute:#8a9ba3;--dim:#7b8d95;
   --g:#2fd67b;--t:#19c3c9;--gold:#f2c14e;--blue:#3d7bf2;--red:#ff5d4f;
-  --grad:linear-gradient(90deg,#2fd67b,#19c3c9);
+  --gf:#2fd67b;--tf:#19c3c9;--goldf:#f2c14e;--redf:#ff5d4f; /* fills; the names above are for text */
+  --grad:linear-gradient(90deg,var(--gf),var(--tf));--gradt:var(--grad);
+  --topbg:rgba(7,12,16,.9);--grid:rgba(47,214,123,.035);--glow:rgba(47,214,123,.14);
   --disp:"Unbounded","Manrope",system-ui,sans-serif}
-:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme=light]{color-scheme:light;
+  --bg:#f1f6f5;--p1:#fff;--p2:#fff;--line:#d8e3e0;--line2:#b5c6c2;
+  --ink:#0d1a1c;--mute:#4a5c61;--dim:#5b6c71;
+  --g:#0a7a45;--t:#0a7981;--gold:#875f00;--red:#c4311f;
+  --gf:#34c777;--tf:#1fb6bd;--goldf:#f0b93a;--redf:#f0695b;
+  --gradt:linear-gradient(90deg,#0a7a45,#0a7981);
+  --topbg:rgba(255,255,255,.92);--grid:rgba(10,122,69,.055);--glow:rgba(47,214,123,.2)}
 *{box-sizing:border-box;min-width:0;border-radius:0}
 html{scroll-behavior:smooth;scroll-padding-top:76px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Manrope",system-ui,sans-serif;overflow-x:clip;
-  background-image:linear-gradient(rgba(47,214,123,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(47,214,123,.035) 1px,transparent 1px);background-size:56px 56px}
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:56px 56px}
 h1,h2,h3,.num{font-family:var(--disp);font-weight:600;line-height:1.08;margin:0;letter-spacing:-.01em}
 h2{font-size:clamp(24px,3.2vw,36px);max-width:26ch}
 h3{font-size:15px;font-weight:600}
@@ -40,7 +56,7 @@ p{margin:0}
 a{color:inherit}
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.gt{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.gt{background:var(--gradt);-webkit-background-clip:text;background-clip:text;color:transparent}
 .small{font-size:13px;color:var(--mute)}
 .lead{color:var(--mute);font-size:16px;max-width:64ch;margin-top:12px}
 
@@ -60,7 +76,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .meter b{display:block;height:100%;background:var(--red)}
 
 /* topbar */
-.top{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:14px;padding:12px clamp(16px,3vw,40px);background:rgba(7,12,16,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:14px;padding:12px clamp(16px,3vw,40px);background:var(--topbg);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .top .logo{margin-right:12px;flex:none}
 .links{display:flex;gap:2px;margin-right:auto;overflow-x:auto;scrollbar-width:none}
 .links::-webkit-scrollbar{display:none}
@@ -69,10 +85,23 @@ button{font:inherit;color:inherit;cursor:pointer}
 .links a.on{color:var(--ink);border-bottom-color:var(--g)}
 .links svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7}
 .seg{display:inline-flex;border:1px solid var(--line2);background:var(--p1)}
-.seg button{min-height:44px;padding:0 16px;border:0;border-right:1px solid var(--line2);background:transparent;color:var(--mute);font-weight:700;font-size:14px;white-space:nowrap}
+.seg button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:0 16px;border:0;border-right:1px solid var(--line2);background:transparent;color:var(--ink);font-weight:700;font-size:14px;white-space:nowrap}
 .seg button:last-child{border-right:0}
-.seg button:hover{color:var(--ink)}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button::before{content:"";width:12px;height:12px;flex:none;border:2px solid var(--mute)}
+.seg button:hover{background:var(--glow)}
+.seg button[aria-pressed=true]{background:var(--grad);color:#04120b;font-weight:800}
+.seg button[aria-pressed=true]::before{border-color:#04120b;background:#04120b;box-shadow:inset 0 0 0 2px var(--gf)}
+.ctrls{display:grid;gap:14px;flex:none}
+.fld{display:grid;gap:7px}
+.fld>span{font-size:13px;color:var(--mute)}
+.fld>span b{color:var(--ink);font-size:14px}
+.fld .seg{display:flex}.fld .seg button{flex:1 1 auto}
+.theme{display:flex;flex:none;border:1px solid var(--line2);background:var(--p1)}
+.theme button{display:flex;align-items:center;gap:8px;min-height:42px;min-width:44px;justify-content:center;padding:0 12px;border:0;background:transparent;color:var(--mute);font-weight:700;font-size:13px}
+.theme button:hover{color:var(--ink)}
+.theme button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.theme svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8}
+.sh{display:none}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;padding:0 20px;border:0;background:var(--grad);color:#04120b;font-weight:800;font-size:15px;text-decoration:none;white-space:nowrap;clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%)}
 .btn:hover{filter:brightness(1.1)}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line2);clip-path:none}
@@ -81,7 +110,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 main{min-width:0}
 .sec{padding:clamp(36px,5vw,64px) clamp(16px,3vw,40px);border-bottom:1px solid var(--line)}
 .wrap{max-width:1180px;margin:0 auto}
-.hd{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap;margin-bottom:24px}
+.hd{display:flex;justify-content:space-between;align-items:flex-end;gap:18px 32px;flex-wrap:wrap;margin-bottom:24px}
+.hd>div:first-child{flex:1 1 420px}
 .tag{display:inline-flex;align-items:center;gap:10px;color:var(--gold);font-weight:700;font-size:14px;margin-bottom:12px}
 .tag::before{content:"";width:22px;height:2px;background:var(--gold)}
 
@@ -116,7 +146,7 @@ main{min-width:0}
 .red{color:var(--red)}
 .waf{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:3px;margin:18px 0 14px}
 .waf i{aspect-ratio:1;background:var(--line)}
-.waf i.a{background:var(--g)}.waf i.b{background:var(--gold)}.waf i.c{background:var(--t);opacity:.55}
+.waf i.a{background:var(--gf)}.waf i.b{background:var(--goldf)}.waf i.c{background:var(--tf);opacity:.55}
 .leg{display:grid;gap:6px;font-size:14px}
 .leg div{display:flex;gap:10px;align-items:center}
 .leg i{width:12px;height:12px;flex:none}
@@ -152,12 +182,12 @@ main{min-width:0}
 /* hours */
 .hours{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:3px;align-items:end;height:220px;border-bottom:1px solid var(--line2);position:relative}
 .hours div{background:var(--line2)}
-.hours div.e{background:linear-gradient(180deg,var(--g),var(--t))}
+.hours div.e{background:linear-gradient(180deg,var(--gf),var(--tf))}
 .hours div.h{background:linear-gradient(180deg,rgba(47,214,123,.7),rgba(25,195,201,.4))}
 .hlab{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:3px;font-size:12px;color:var(--dim);margin-top:6px}
 .hlab span{text-align:left;white-space:nowrap}
 .band{position:absolute;top:0;left:calc(18.5/24*100%);width:calc(4/24*100%);height:100%;border:1px dashed var(--gold);border-bottom:0;pointer-events:none;background:transparent!important}
-.band span{position:absolute;top:-1px;left:50%;transform:translate(-50%,-100%);background:var(--gold);color:#1a1300;font:600 13px var(--disp);padding:3px 8px;white-space:nowrap}
+.band span{position:absolute;top:-1px;left:50%;transform:translate(-50%,-100%);background:var(--goldf);color:#1a1300;font:600 13px var(--disp);padding:3px 8px;white-space:nowrap}
 .facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
 .facts .kpi .num{font-size:clamp(26px,3vw,34px)}
 
@@ -177,7 +207,7 @@ td{padding:12px 0;border-bottom:1px solid var(--line);font-size:15px;color:var(-
 td:last-child{text-align:right;color:var(--ink);font:600 14px var(--disp);padding-left:12px;white-space:nowrap}
 tr:last-child td{border-bottom:0}
 .shead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
-.status{font:600 14px var(--disp);padding:10px 14px;color:#04120b;background:var(--gold)}
+.status{font:600 14px var(--disp);padding:10px 14px;color:#04120b;background:var(--goldf)}
 .ctl{margin:16px 0}
 .ctl .seg{display:flex;flex-wrap:wrap}
 .ctl .seg button{flex:1 1 auto}
@@ -210,11 +240,11 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;background:var(--ink)
 .calc h3{font:600 14px "Manrope",sans-serif;color:var(--mute)}
 .calc .num{font-size:clamp(34px,4vw,48px);margin:8px 0}
 .calc .f{font-size:13px;color:var(--mute);line-height:1.4}
-.calc .key{background:var(--gold);border-color:var(--gold);color:#1a1300}
+.calc .key{background:var(--goldf);border-color:var(--goldf);color:#1a1300}
 .calc .key h3,.calc .key .f{color:#4a3a10}
 
 /* decision */
-.dec{background:radial-gradient(800px 400px at 85% 0%,rgba(47,214,123,.14),transparent 70%)}
+.dec{background:radial-gradient(800px 400px at 85% 0%,var(--glow),transparent 70%)}
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:26px}
 .step{border:1px solid var(--line2);background:var(--p1);padding:20px;position:relative}
 .step .n{position:absolute;top:-1px;right:-1px;background:var(--grad);color:#04120b;font:600 13px var(--disp);padding:6px 10px}
@@ -238,8 +268,10 @@ dialog li::before{content:counter(r);display:grid;place-items:center;width:32px;
 dialog li b{color:var(--ink)}
 .x{position:absolute;top:12px;right:12px;width:44px;height:44px;border:1px solid var(--line2);background:transparent;font-size:22px}
 
-@media(max-width:1200px){.links svg{display:none}.links a{padding:0 9px}}
-@media(max-width:980px){
+@media(max-width:1420px){.links svg{display:none}.links a{padding:0 9px}}
+@media(max-width:1260px){.theme span{display:none}}
+@media(max-width:1140px){
+  html{scroll-padding-top:120px}
   .top{flex-wrap:wrap;row-gap:4px;padding-bottom:0}
   .top .logo{margin-right:auto}
   .links{order:3;width:calc(100% + 32px);margin:0 -16px;padding:0 6px;border-top:1px solid var(--line)}
@@ -251,7 +283,11 @@ dialog li b{color:var(--ink)}
   .steps{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:640px){
-  .top .btn{padding:0 12px;font-size:13px}
+  .top{gap:10px}.top .btn{padding:0 14px;font-size:14px}
+  .lh{display:none}.sh{display:inline}
+  .theme button[aria-pressed=true]{display:none}
+  .hd>div:first-child{flex-basis:100%}.ctrls{width:100%}
+  .seg button{padding:0 10px}
   html{scroll-padding-top:120px}
   .tiles{gap:6px}
   .tile{font-size:11px;padding:12px 2px 10px}
@@ -262,7 +298,6 @@ dialog li b{color:var(--ink)}
   .vlist div{grid-template-columns:minmax(0,1fr);gap:2px}
   .chart{height:240px}
   .calc>div::after{display:none}
-  .hd .seg{width:100%}.hd .seg button{flex:1}
 }
 @media(max-width:400px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.kpi{padding:14px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
@@ -290,7 +325,11 @@ dialog li b{color:var(--ink)}
         <a href="#team"><svg><use href="#i-team"/></svg>Команда и штат</a>
         <a href="#decision"><svg><use href="#i-dec"/></svg>Решение</a>
       </nav>
-      <button class="btn" data-open>Показать рекомендацию</button>
+      <div class="theme" role="group" aria-label="Тема оформления" id="theme">
+        <button type="button" data-t="light" aria-label="Светлая тема" title="Светлая тема"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="8" height="8"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg><span>Светлая</span></button>
+        <button type="button" data-t="dark" aria-label="Тёмная тема" title="Тёмная тема"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg><span>Тёмная</span></button>
+      </div>
+      <button class="btn" data-open><span class="lh">Показать рекомендацию</span><span class="sh">Рекомендация</span></button>
     </div>
 
     <!-- 1. Обзор -->
@@ -317,9 +356,9 @@ dialog li b{color:var(--ink)}
             <div class="num big red">8 ч 40 мин</div>
             <div class="waf" id="waf" role="img" aria-label="Из 100 лидов: 6 получают ответ за 15 минут, 34 за 3 рабочих часа, 50 за 8 часов 40 минут"></div>
             <div class="leg">
-              <div><i style="background:var(--g)"></i>ответ за 15 минут<b>6 %</b></div>
-              <div><i style="background:var(--gold)"></i>за 3 рабочих часа<b>34 %</b></div>
-              <div><i style="background:var(--t);opacity:.55"></i>за 8 ч 40 мин<b>50 %</b></div>
+              <div><i style="background:var(--gf)"></i>ответ за 15 минут<b>6 %</b></div>
+              <div><i style="background:var(--goldf)"></i>за 3 рабочих часа<b>34 %</b></div>
+              <div><i style="background:var(--tf);opacity:.55"></i>за 8 ч 40 мин<b>50 %</b></div>
               <div><i style="background:var(--line)"></i>ждут дольше</div>
             </div>
             <p class="small" style="margin:14px 0 0">Каждый квадрат — 1 лид из 100, доли накопительные. На 65 % сообщений сначала отвечает только автоматика.</p>
@@ -332,14 +371,14 @@ dialog li b{color:var(--ink)}
     <section class="sec" id="flow">
       <div class="wrap">
         <div class="hd"><div><p class="tag">Поток обращений</p><h2>Поток вырос на 91 % за три месяца</h2></div>
-          <div class="seg" role="group" aria-label="Период" id="period"></div></div>
+          <div class="ctrls"><div class="fld"><span id="lbP"><b>Месяц</b> · меняет весь отчёт</span><div class="seg" role="group" aria-labelledby="lbP" id="period"></div></div></div></div>
         <div class="kpis" id="kpis"></div>
         <div class="g2">
           <div class="pn">
             <h3>Динамика в день</h3>
             <p class="small">Линия — тёплые контакты, столбцы — горячие заявки</p>
             <svg class="chart" id="chart" role="img" aria-label="Тёплые контакты и горячие заявки в день по месяцам"></svg>
-            <div class="lg"><span><i style="background:var(--grad)"></i>Тёплые контакты, шкала слева</span><span><i style="background:var(--gold)"></i>Горячие заявки, шкала справа</span></div>
+            <div class="lg"><span><i style="background:var(--grad)"></i>Тёплые контакты, шкала слева</span><span><i style="background:var(--goldf)"></i>Горячие заявки, шкала справа</span></div>
           </div>
           <div class="pn">
             <h3>Дни живого запуска</h3>
@@ -376,7 +415,10 @@ dialog li b{color:var(--ink)}
     <section class="sec" id="funnel">
       <div class="wrap">
         <div class="hd"><div><p class="tag">Воронка продаж</p><h2>Горячая заявка оплачивает в 6 раз чаще</h2></div>
-          <div class="seg" role="group" aria-label="Тип воронки" id="ftype"></div></div>
+          <div class="ctrls">
+            <div class="fld"><span id="lbT"><b>Тип обращений</b></span><div class="seg" role="group" aria-labelledby="lbT" id="ftype"></div></div>
+            <div class="fld"><span id="lbF"><b>Месяц</b> · меняет весь отчёт</span><div class="seg" role="group" aria-labelledby="lbF" id="fperiod"></div></div>
+          </div></div>
         <div class="g2">
           <div class="pn">
             <h3 id="fTitle">Из 100 горячих заявок</h3>
@@ -386,7 +428,6 @@ dialog li b{color:var(--ink)}
           <div class="pn">
             <h3>Что это даёт в день</h3>
             <p class="small" id="fMonth"></p>
-            <div class="ctl"><div class="seg" role="group" aria-label="Месяц для воронки" id="fperiod"></div></div>
             <div class="fsum" id="fsum"></div>
           </div>
         </div>
@@ -416,7 +457,7 @@ dialog li b{color:var(--ink)}
               <div><h3>Сценарий: менеджеров в смене</h3><p class="small" style="margin:0">Один менеджер — около 7 полезных часов за смену</p></div>
               <div class="status" id="status" aria-live="polite">Баланс</div>
             </div>
-            <div class="ctl"><div class="seg" role="group" aria-label="Нагрузка" id="scen"></div></div>
+            <div class="ctl fld"><span id="lbS"><b>Нагрузка</b> · какой день считаем</span><div class="seg" role="group" aria-labelledby="lbS" id="scen"></div></div>
             <div class="rng">
               <output id="nOut" for="n">7</output>
               <input type="range" id="n" min="3" max="28" step="1" value="7" aria-label="Менеджеров в смене">
@@ -499,7 +540,7 @@ const F = {
   hot:{title:'Из 100 горячих заявок', st:[100,82,61,43], key:'hot', one:'горячей заявки', many:'горячих заявок'}
 };
 const STAGES = ['Входящие','Начали диалог','Заказ или предоплата','Полная оплата'];
-const FCOL = ['#eaf2f1','#2fd67b','#19c3c9','#f2c14e'];
+const FCOL = ['var(--ink)','var(--gf)','var(--tf)','var(--goldf)'];
 const HOURS_AUG = 48, PER = 7;
 const fmt = (x, d = 0) => x.toLocaleString('ru-RU', {minimumFractionDigits:d, maximumFractionDigits:d});
 
@@ -516,6 +557,7 @@ const PARAM = {period:'month', funnel:'funnel', n:'managers', scen:'load'};
   const n = Number(q.get('managers'));
   if (Number.isInteger(n) && n >= 3 && n <= 28) S.n = n;
 }
+const root = document.documentElement;
 let urlT;
 function syncUrl() {
   clearTimeout(urlT);
@@ -523,14 +565,17 @@ function syncUrl() {
     try {
       const u = new URL(location.href);
       for (const k in PARAM) S[k] === DEF[k] ? u.searchParams.delete(PARAM[k]) : u.searchParams.set(PARAM[k], S[k]);
+      root.dataset.theme === 'light' ? u.searchParams.set('theme', 'light') : u.searchParams.delete('theme');
       if (u.href !== location.href) history.replaceState(history.state, '', u);
     } catch {}
   }, 200);
 }
 
 const seg = (el, items, cur, on) => {
+  const had = el.contains(document.activeElement);
   el.innerHTML = items.map(([k, t]) => `<button type="button" data-k="${k}" aria-pressed="${k === cur}">${t}</button>`).join('');
   el.onclick = e => { const b = e.target.closest('button'); if (b) on(b.dataset.k); };
+  if (had) el.querySelector('[aria-pressed=true]').focus({preventScroll:true});
 };
 const month = () => M.find(m => m.k === S.period);
 
@@ -559,7 +604,7 @@ function drawPeriod() {
     [fmt(m.warm / m.hot, 1), 'тёплых контакта на 1 горячую заявку', `${fmt(m.warm * m.days)} контактов за месяц`, true],
     [fmt(Math.ceil(need / PER)), 'менеджеров нужно в смене', `≈ ${fmt(need)} полезных ч/день${m.k === 'aug' ? '' : ' · оценка'}`, true]
   ].map(([v, t, d, n]) => `<div class="kpi"><div class="num">${v}</div><p>${t}</p><div class="d${n ? ' n' : ''}">${d}</div></div>`).join('');
-  $('launch').innerHTML = [[`${m.name}, обычный день`, m.warm, 'var(--grad)'], ['Запуск, в среднем', 420, 'var(--gold)'], ['Пик запуска', 690, 'var(--red)']]
+  $('launch').innerHTML = [[`${m.name}, обычный день`, m.warm, 'var(--grad)'], ['Запуск, в среднем', 420, 'var(--goldf)'], ['Пик запуска', 690, 'var(--redf)']]
     .map(([t, v, c]) => `<div class="hr"><div class="t"><span>${t}</span><b>${v}</b></div><div class="trk"><b style="width:${v / 690 * 100}%;background:${c}"></b></div></div>`).join('');
   drawChart();
 }
@@ -570,25 +615,25 @@ function drawChart() {
   const pl = 40, pr = 30, pt = 30, pb = 34, iw = W - pl - pr, ih = H - pt - pb;
   const cw = iw / 3, xs = M.map((_, i) => pl + cw * (i + .5));
   const yW = v => pt + ih - v / 200 * ih, yH = v => pt + ih - v / 20 * ih;
-  let s = `<defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2fd67b" stop-opacity=".35"/><stop offset="1" stop-color="#19c3c9" stop-opacity="0"/></linearGradient>
-    <linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="#2fd67b"/><stop offset="1" stop-color="#19c3c9"/></linearGradient></defs>`;
+  let s = `<defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--gf)" stop-opacity=".35"/><stop offset="1" stop-color="var(--tf)" stop-opacity="0"/></linearGradient>
+    <linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="var(--gf)"/><stop offset="1" stop-color="var(--tf)"/></linearGradient></defs>`;
   for (const v of [0, 50, 100, 150, 200]) {
     const y = yW(v);
-    s += `<line x1="${pl}" x2="${W - pr}" y1="${y}" y2="${y}" stroke="#1c2a33" ${v ? 'stroke-dasharray="3 4"' : ''}/><text x="${pl - 8}" y="${y + 4}" text-anchor="end">${v}</text><text x="${W - pr + 8}" y="${y + 4}">${v / 10}</text>`;
+    s += `<line x1="${pl}" x2="${W - pr}" y1="${y}" y2="${y}" stroke="var(--line)" ${v ? 'stroke-dasharray="3 4"' : ''}/><text x="${pl - 8}" y="${y + 4}" text-anchor="end">${v}</text><text x="${W - pr + 8}" y="${y + 4}">${v / 10}</text>`;
   }
   M.forEach((m, i) => {
     const on = m.k === S.period, bw = Math.min(46, cw * .32), x = xs[i];
     s += `<g class="col" data-k="${m.k}"><rect x="${pl + cw * i}" y="${pt - 22}" width="${cw}" height="${ih + 22}" fill="${on ? 'rgba(47,214,123,.07)' : 'transparent'}"/>
-      <rect x="${x - bw / 2}" y="${yH(m.hot)}" width="${bw}" height="${pt + ih - yH(m.hot)}" fill="#f2c14e" opacity="${on ? 1 : .4}"/>
+      <rect x="${x - bw / 2}" y="${yH(m.hot)}" width="${bw}" height="${pt + ih - yH(m.hot)}" fill="var(--goldf)" opacity="${on ? 1 : .6}"/>
       <text x="${x}" y="${pt + ih - 8}" text-anchor="middle" class="v" style="fill:#1a1300">${m.hot}</text>
-      <text x="${x}" y="${H - 10}" text-anchor="middle" style="${on ? 'fill:#eaf2f1;font-weight:800' : ''}">${m.name}</text></g>`;
+      <text x="${x}" y="${H - 10}" text-anchor="middle" style="${on ? 'fill:var(--ink);font-weight:800' : ''}">${m.name}</text></g>`;
   });
   const pts = M.map((m, i) => [xs[i], yW(m.warm)]), line = pts.map(p => p.join(',')).join('L');
   s += `<path d="M${line}L${xs[2]},${pt + ih}L${xs[0]},${pt + ih}Z" fill="url(#ga)" pointer-events="none"/>
     <path d="M${line}" fill="none" stroke="url(#gl)" stroke-width="3" pointer-events="none"/>`;
   M.forEach((m, i) => {
     const on = m.k === S.period, [x, y] = pts[i], r = on ? 7 : 5;
-    s += `<rect x="${x - r}" y="${y - r}" width="${r * 2}" height="${r * 2}" fill="${on ? '#eaf2f1' : '#070c10'}" stroke="#2fd67b" stroke-width="2" pointer-events="none"/>
+    s += `<rect x="${x - r}" y="${y - r}" width="${r * 2}" height="${r * 2}" fill="${on ? 'var(--ink)' : 'var(--bg)'}" stroke="var(--gf)" stroke-width="2" pointer-events="none"/>
       <text x="${x}" y="${y - 14}" text-anchor="middle" class="v" pointer-events="none">${m.warm}</text>`;
   });
   svg.innerHTML = s;
@@ -611,7 +656,7 @@ function drawFunnel() {
     [fmt(per * f.st[2] / 100, 1), 'оформят заказ или внесут деньги', `${per} × ${f.st[2]} %`],
     [fmt(per * f.st[3] / 100, 1), 'полностью оплатят за 14 дней', `${per} × ${f.st[3]} %`],
     [fmt(100 / f.st[3], 1), `${f.one} нужно на одну полную оплату`, `100 ÷ ${f.st[3]}`]
-  ].map(([v, t, c], i) => `<div class="kpi"><div class="num" style="color:${['#2fd67b', '#19c3c9', '#f2c14e', '#eaf2f1'][i]}">${v}</div><p>${t}</p><p class="small">${c}</p></div>`).join('');
+  ].map(([v, t, c], i) => `<div class="kpi"><div class="num" style="color:${['var(--g)', 'var(--t)', 'var(--gold)', 'var(--ink)'][i]}">${v}</div><p>${t}</p><p class="small">${c}</p></div>`).join('');
 }
 
 /* team simulator */
@@ -629,7 +674,7 @@ function drawTeam() {
   inp.style.setProperty('--p', ((n - inp.min) / (inp.max - inp.min) * 100) + '%');
   const need = HOURS_AUG * fl.warm / M[2].warm, req = Math.ceil(need / PER);
   const u = need / (n * PER) * 100;
-  const [name, col] = u > 100 ? ['Дефицит', '#ff5d4f'] : u >= 85 ? ['Баланс', '#f2c14e'] : ['Резерв', '#2fd67b'];
+  const [name, col] = u > 100 ? ['Дефицит', 'var(--redf)'] : u >= 85 ? ['Баланс', 'var(--goldf)'] : ['Резерв', 'var(--gf)'];
   $('status').textContent = name; $('status').style.background = col;
   $('seats').innerHTML = Array.from({length:Math.max(n, req)}, (_, i) => i < n ? `<i style="background:${col}"></i>` : '<i class="x"></i>').join('');
   const scale = Math.max(150, u * 1.05);
@@ -655,6 +700,21 @@ $('n').addEventListener('input', e => { S.n = +e.target.value; drawTeam(); });
 
 function drawAll() { drawPeriod(); drawFunnel(); drawTeam(); }
 drawAll();
+
+/* theme */
+function drawTheme() {
+  const t = root.dataset.theme;
+  document.querySelectorAll('#theme button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t));
+  document.querySelector('meta[name=theme-color]').content = t === 'light' ? '#ffffff' : '#070c10';
+}
+$('theme').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  root.dataset.theme = b.dataset.t;
+  try { localStorage.setItem('theme', b.dataset.t); } catch {}
+  drawTheme(); syncUrl();
+});
+drawTheme();
 
 /* active nav */
 const links = [...document.querySelectorAll('#nav a')];
